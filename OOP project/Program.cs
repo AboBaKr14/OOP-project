@@ -27,22 +27,19 @@
             this.price = price;
             this.Id = ++lastId;
         }
-        public abstract double CalculatePrice(List<MenuItem> items);
+        public abstract double CalculatePrice(double itemTotal);
         
 
 
     }
     class Maincourse : MenuItem
     {
-        public override double CalculatePrice(List<MenuItem> items)
+
+        public override double CalculatePrice(double itemTotal)
         {
-            double total = 0;
+            
             double discount = 0.1; // 10% discount
-            foreach (MenuItem item in items)
-            {
-                total += item.Price;
-            }
-            double finalPrice = total - (total * discount);
+            double finalPrice = itemTotal - (itemTotal * discount);
             return finalPrice;
         }
         public Maincourse(string name, double price) : base(name, price )
@@ -52,15 +49,10 @@
     }
     class Dessert : MenuItem
     {
-        public override double CalculatePrice(List<MenuItem> items)
+        public override double CalculatePrice(double itemTotal)
         {
-            double total = 0;
             double discount = 0.2; // 20% discount
-            foreach (MenuItem item in items)
-            {
-                total += item.Price;
-            }
-            double finalPrice = total - (total * discount);
+            double finalPrice = itemTotal - (itemTotal * discount);
             return finalPrice;
         }
         public Dessert(string name, double price) : base(name, price)
@@ -69,15 +61,10 @@
     }
     class Drink : MenuItem
     {
-        public override double CalculatePrice(List<MenuItem> items)
+        public override double CalculatePrice(double itemTotal)
         {
-            double total = 0;
             double discount = 0.05; // 5% discount
-            foreach (MenuItem item in items)
-            {
-                total += item.Price;
-            }
-            double finalPrice = total - (total * discount);
+            double finalPrice = itemTotal - (itemTotal * discount);
             return finalPrice;
         }
         public Drink(string name, double price) : base(name, price)
@@ -108,14 +95,85 @@
     }
     class Order
     { 
-        private List<MenuItem> orderedmaincourse = new List<MenuItem>();
-        private List<MenuItem> ordereddesserts = new List<MenuItem>();
-        private List<MenuItem> ordereddrinks = new List<MenuItem>();
-        private List<MenuItem> quantity = new List<MenuItem>();
+        public List<MenuItem> orderedmaincourse = new List<MenuItem>();
+        public List<MenuItem> ordereddesserts = new List<MenuItem>();
+        public List<MenuItem> ordereddrinks = new List<MenuItem>();
+        public List<int> quantities = new List<int>();
         private string orderStatus = "Pending";
 
+        public string OrderStatus
+        {
+            get { return orderStatus; }
+        }
+        
+        public void AddItem(MenuItem item, int quantity)
+        {
+            if (quantity <= 0)
+            {
+                throw new Exception("Quantity must be at least 1!");
+            }
+            if (item is Maincourse)
+            {
+                orderedmaincourse.Add(item);
+                quantities.Add(quantity);
+            }
+            else if (item is Dessert)
+            {
+                ordereddesserts.Add(item);
+                quantities.Add(quantity);
+            }
+            else if (item is Drink)
+            {
+                ordereddrinks.Add(item);
+                quantities.Add(quantity);
+            }
+            Console.WriteLine($"-> Added {quantity}x {item.Name} to your order.");
+        }
+        public void PrintBill(Customer customer)
+        {
+            double finalPrice1 = 0;
+            double finalPrice2 = 0;
+            double finalPrice3 = 0;
+            Console.WriteLine("Order completed.\n\n");
+            Console.WriteLine("      Abo Daqa Restaurant _ Bill      ");
+            Console.WriteLine("   ================================   ");
+            Console.WriteLine($"Customer name: {customer.Name} ");
+            Console.WriteLine($"Customer contact: {customer.Contact} ");
+            Console.WriteLine("   ================================   ");
+            Console.WriteLine("Your order: ");
+            foreach (Maincourse item in orderedmaincourse)
+            {
+                int index = orderedmaincourse.IndexOf(item);
+                int quantity = quantities[index];
+                double itemTotal = item.Price * quantity;
+                finalPrice1 = item.CalculatePrice(itemTotal);
+                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
+                Console.WriteLine($"After 10% Discount: {finalPrice1:F2}");
+            }
+            foreach (Dessert item in ordereddesserts)
+            {
+                int index = ordereddesserts.IndexOf(item);
+                int quantity = quantities[index];
+                double itemTotal = item.Price * quantity;
+                finalPrice2 = item.CalculatePrice(itemTotal);
+                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
+                Console.WriteLine($"After 20% Discount: {finalPrice2:F2}");
+            }
+            foreach (Drink item in ordereddrinks)
+            {
+                int index = ordereddrinks.IndexOf(item);
+                int quantity = quantities[index];
+                double itemTotal = item.Price * quantity;
+                finalPrice3 = item.CalculatePrice(itemTotal);
+                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
+                Console.WriteLine($"After 5% Discount: {finalPrice3:F2}");
+            }
+            Console.WriteLine("   ================================   ");
+            Console.WriteLine($"Total Price: {finalPrice1 + finalPrice2 + finalPrice3:F2}");
+            Console.WriteLine("   ================================   ");
+            Console.WriteLine("Thanks for your visit");
 
-
+        }
 
     }
     
@@ -152,54 +210,84 @@
                 new Drink("Maxi drinks", 11.99),
                 new Drink("v7 drinks", 14.99)
             };
-            Console.WriteLine("Welcome to Abo Daqa Restaurant!");
-            Console.WriteLine("Menu: ");
-            Console.WriteLine(" ");
-            Console.WriteLine("main courses");
-            
-
+            List<MenuItem> allItems = new List<MenuItem>();
+            allItems.AddRange(maincourse);
+            allItems.AddRange(desserts);
+            allItems.AddRange(drinks);
+            Console.WriteLine("    Welcome to Abo Daqa Restaurant!   ");
+            Console.WriteLine("======================================");
+            Console.WriteLine("                 Menu                 ");
+            Console.WriteLine("--------------------------------------");
+            Console.WriteLine("Main courses:");
+            Console.WriteLine("-------------");
             foreach (MenuItem item in maincourse)
             {
                 Console.WriteLine($"{item.Id} - {item.Name} - {item.Price:F2}");
             }
+
+
             Console.WriteLine(" ");
-            Console.WriteLine("desserts");
+            Console.WriteLine("Desserts:");
+            Console.WriteLine("---------");
             foreach (MenuItem item in desserts)
             {
                 Console.WriteLine($"{item.Id} - {item.Name} - {item.Price:F2}");
             }
+
+
             Console.WriteLine(" ");
-            Console.WriteLine("drinks");
+            Console.WriteLine("Drinks:");
+            Console.WriteLine("-------");
             foreach (MenuItem item in drinks)
             {
                 Console.WriteLine($"{item.Id} - {item.Name} - {item.Price:F2}");
             }
+            
+            Console.WriteLine("--------------------------------------\n");
+
+            Order Myorder = new Order();
+            Console.WriteLine("Enter your name: ");
+            string name = Console.ReadLine();
+            Console.WriteLine($"Welcome, {name}");
+            Console.WriteLine("Enter your phone number: ");
+            string phone = Console.ReadLine();
+            Customer customer = new Customer(name, phone);
             Console.WriteLine("What would you like to order?");
+
             while (true)
             {
-                Console.WriteLine("Enter the item ID to order (or type 'done' to finish):");
-                string input = Console.ReadLine();
-                if (input.ToLower() == "done")
+                Console.WriteLine("Enter the item ID to order (or type '0' to finish):");
+                int input = int.Parse(Console.ReadLine());
+                while (input == 0)
                 {
-
-                    break;
+                    Console.WriteLine("Your order must include at least one item.");
+                    input = int.Parse(Console.ReadLine());
                 }
-                if (int.TryParse(input, out int itemId))
+                while (input != 0)
                 {
-                    MenuItem selectedItem = maincourse.Concat(desserts).Concat(drinks).FirstOrDefault(item => item.Id == itemId);
+                    Console.WriteLine("Enter the quantity:");
+                    int quantity = int.Parse(Console.ReadLine());
+                    MenuItem selectedItem = allItems.FirstOrDefault(item => item.Id == input);
                     if (selectedItem != null)
                     {
-                        Console.WriteLine($"You ordered: {selectedItem.Name} - {selectedItem.Price:F2}");
+                        Myorder.AddItem(selectedItem, quantity);
                     }
                     else
                     {
                         Console.WriteLine("Invalid item ID. Please try again.");
                     }
+                    Console.WriteLine("Enter the item ID to order (or type '0' to finish):");
+                    input = int.Parse(Console.ReadLine());
                 }
-                else
+                if(input == 0)
                 {
-                    Console.WriteLine("Invalid input. Please enter a valid item ID or 'done'.");
+                    
+                    Myorder.PrintBill(customer);
+
+                    break;
                 }
+
+
             }
 
 
