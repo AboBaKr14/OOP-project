@@ -94,10 +94,8 @@
 
     }
     class Order
-    { 
-        public List<MenuItem> orderedmaincourse = new List<MenuItem>();
-        public List<MenuItem> ordereddesserts = new List<MenuItem>();
-        public List<MenuItem> ordereddrinks = new List<MenuItem>();
+    {
+        public List<MenuItem> ordereditems = new List<MenuItem>();
         public List<int> quantities = new List<int>();
         private string orderStatus = "Pending";
 
@@ -108,25 +106,13 @@
         
         public void AddItem(MenuItem item, int quantity)
         {
-            if (quantity <= 0)
-            {
-                throw new Exception("Quantity must be at least 1!");
-            }
-            if (item is Maincourse)
-            {
-                orderedmaincourse.Add(item);
-                quantities.Add(quantity);
-            }
-            else if (item is Dessert)
-            {
-                ordereddesserts.Add(item);
-                quantities.Add(quantity);
-            }
-            else if (item is Drink)
-            {
-                ordereddrinks.Add(item);
-                quantities.Add(quantity);
-            }
+            
+            
+            
+            ordereditems.Add(item);
+            quantities.Add(quantity);
+            
+            
             Console.WriteLine($"-> Added {quantity}x {item.Name} to your order.");
         }
         public void PrintBill(Customer customer)
@@ -141,33 +127,37 @@
             Console.WriteLine($"Customer contact: {customer.Contact} ");
             Console.WriteLine("   ================================   ");
             Console.WriteLine("Your order: ");
-            foreach (Maincourse item in orderedmaincourse)
+            
+             
+            foreach (MenuItem item in ordereditems.OfType<Maincourse>())
             {
-                int index = orderedmaincourse.IndexOf(item);
+                int index = ordereditems.IndexOf(item);
                 int quantity = quantities[index];
                 double itemTotal = item.Price * quantity;
                 finalPrice1 = item.CalculatePrice(itemTotal);
                 Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
                 Console.WriteLine($"After 10% Discount: {finalPrice1:F2}");
             }
-            foreach (Dessert item in ordereddesserts)
+            foreach (MenuItem item in ordereditems.OfType<Dessert>())
             {
-                int index = ordereddesserts.IndexOf(item);
+                int index = ordereditems.IndexOf(item);
                 int quantity = quantities[index];
                 double itemTotal = item.Price * quantity;
                 finalPrice2 = item.CalculatePrice(itemTotal);
                 Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
                 Console.WriteLine($"After 20% Discount: {finalPrice2:F2}");
             }
-            foreach (Drink item in ordereddrinks)
+            foreach (MenuItem item in ordereditems.OfType<Drink>())
             {
-                int index = ordereddrinks.IndexOf(item);
+                int index = ordereditems.IndexOf(item);
                 int quantity = quantities[index];
                 double itemTotal = item.Price * quantity;
                 finalPrice3 = item.CalculatePrice(itemTotal);
                 Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
                 Console.WriteLine($"After 5% Discount: {finalPrice3:F2}");
             }
+                
+            
             Console.WriteLine("   ================================   ");
             Console.WriteLine($"Total Price: {finalPrice1 + finalPrice2 + finalPrice3:F2}");
             Console.WriteLine("   ================================   ");
@@ -247,11 +237,11 @@
 
             Order Myorder = new Order();
             Console.WriteLine("Enter your name: ");
-            string name = Console.ReadLine();
-            Console.WriteLine($"Welcome, {name}");
+            string custname = Console.ReadLine();
+            Console.WriteLine($"Welcome, {custname}");
             Console.WriteLine("Enter your phone number: ");
-            string phone = Console.ReadLine();
-            Customer customer = new Customer(name, phone);
+            string custphone = Console.ReadLine();
+            Customer customer = new Customer(custname, custphone);
             Console.WriteLine("What would you like to order?");
 
             while (true)
@@ -267,6 +257,11 @@
                 {
                     Console.WriteLine("Enter the quantity:");
                     int quantity = int.Parse(Console.ReadLine());
+                    while (quantity <= 0)
+                    {
+                        Console.WriteLine("Quantity must be at least 1!");
+                        quantity = int.Parse(Console.ReadLine());
+                    }
                     MenuItem selectedItem = allItems.FirstOrDefault(item => item.Id == input);
                     if (selectedItem != null)
                     {
