@@ -1,8 +1,10 @@
-﻿namespace Abo_Daqa_restaurant
+﻿using System.Security.Cryptography.X509Certificates;
+
+namespace Abo_Daqa_restaurant
 {
     abstract class MenuItem
     {
-        private static int lastId =0;// لكل عنصر رقم تعريف فريد لعدم التكرار
+        private static int lastId = 0;// لكل عنصر رقم تعريف فريد لعدم التكرار
         private string name;
         private double price;
         private int id;
@@ -28,7 +30,7 @@
             this.Id = ++lastId;
         }
         public abstract double CalculatePrice(double itemTotal);
-        
+
 
 
     }
@@ -37,12 +39,12 @@
 
         public override double CalculatePrice(double itemTotal)
         {
-            
+
             double discount = 0.1; // 10% discount
             double finalPrice = itemTotal - (itemTotal * discount);
             return finalPrice;
         }
-        public Maincourse(string name, double price) : base(name, price )
+        public Maincourse(string name, double price) : base(name, price)
         {
 
         }
@@ -103,22 +105,37 @@
         {
             get { return orderStatus; }
         }
-        
+
         public void AddItem(MenuItem item, int quantity)
         {
-            
-            
-            
+
+
+
             ordereditems.Add(item);
             quantities.Add(quantity);
-            
-            
+
+
             Console.WriteLine($"-> Added {quantity}x {item.Name} to your order.");
         }
+        public double GetTotalPrice()
+        {
+            double totalPrice = 0;
+            for (int i = 0; i < ordereditems.Count; i++)
+            {
+                double itemTotal = ordereditems[i].Price * quantities[i];
+                totalPrice += ordereditems[i].CalculatePrice(itemTotal);
+            }
+            return totalPrice;
+        }
+        public void MarkAsPaid()
+        {
+            orderStatus = "Paid";
+        }
+
         public void PrintBill(Customer customer)
         {
             double totalPrice = 0;
-            
+
             Console.WriteLine("Order completed.\n\n");
             Console.WriteLine("      Abo Daqa Restaurant _ Bill      ");
             Console.WriteLine("   ================================   ");
@@ -137,8 +154,8 @@
                 totalPrice += item.CalculatePrice(itemTotal);
                 Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
                 Console.WriteLine($"After Discount: {item.CalculatePrice(itemTotal):F2}");
-            }   
-            
+            }
+
             Console.WriteLine("   ================================   ");
             Console.WriteLine($"Total Price: {totalPrice:F2}");
             Console.WriteLine("   ================================   ");
@@ -147,21 +164,79 @@
         }
 
     }
-    
+
     abstract class Payment
     {
-       
+        private double amount;
+        protected Order order;
+
+        public double Amount
+        {
+            get { return amount; }
+        }
+
+        public Payment(Order order)
+        {
+            this.order = order;
+            this.amount = order.GetTotalPrice();
+        }
+
+        public abstract void Pay();
     }
     class CashPayment : Payment
     {
-
+        private double cashGiven;
+        public double CashGiven
+        {
+            get { return cashGiven; }
+            set
+            {
+                if (value < Amount)
+                {
+                    throw new ArgumentException("Cash given must be greater than or equal to the total amount.");
+                }
+            }
+        }
+        public CashPayment(Order order, double cashGiven) : base(order)
+        {
+            this.cashGiven = cashGiven;
+        }
+        public override void Pay()
+        {
+            double change = cashGiven - Amount;
+            Console.WriteLine($"Payment successful. Change: {change:F2}");
+            order.MarkAsPaid();
+        }
     }
     class CardPayment : Payment
     {
+        private string cardNumber;
+        public string CardNumber
+        {
+            get { return cardNumber; }
+            set
+            {
+                if (value.Length != 16)
+                {
+                    throw new ArgumentException("Card number must be 16 digits.");
+                }
+                cardNumber = value;
+            }
+        }
+        public CardPayment(Order order, string cardNumber) : base(order)
+        {
+            this.CardNumber = cardNumber;
+        }
+        public override void Pay()
+        {
+            Console.WriteLine($"Payment successful using card ending with {CardNumber.Substring(CardNumber.Length - 4)}.");
+            order.MarkAsPaid();
+        }
+
     }
     internal class Program
     {
-        
+
         static void Main(string[] args)
         {
 
@@ -215,7 +290,7 @@
             {
                 Console.WriteLine($"{item.Id} - {item.Name} - {item.Price:F2}");
             }
-            
+
             Console.WriteLine("--------------------------------------\n");
 
             Order Myorder = new Order();
@@ -257,18 +332,54 @@
                     Console.WriteLine("Enter the item ID to order (or type '0' to finish):");
                     input = int.Parse(Console.ReadLine());
                 }
-                if(input == 0)
+                if (input == 0)
                 {
-                    
+
                     Myorder.PrintBill(customer);
 
                     break;
                 }
+                bool isvalidpayment = false;
+                while (!isvalidpayment)
+                {
+                    try
+                    {
+                        Console.WriteLine("Choose payment method: 1 for Cash, 2 for Card");
+                        int paymentMethod = int.Parse(Console.ReadLine());
+
+                        Payment payment; 
+
+                        if (paymentMethod == 1)
+                        {
+                            Console.WriteLine($"Total amount to pay: {Myorder.GetTotalPrice():F2}");
+                            Console.WriteLine("Enter cash given:");
+                            double cashGiven = double.Parse(Console.ReadLine());
+                            payment = new CashPayment(Myorder, cashGiven);
+                        }
+                        else if (paymentMethod == 2)
+                        {
+                            Console.WriteLine($"Total amount to pay: {Myorder.GetTotalPrice():F2}");
+                            Console.WriteLine("Enter card number (16 digits):");
+                            string cardNumber = Console.ReadLine();
+                            payment = new CardPayment(Myorder, cardNumber);
+                        }
+                        else
+                        {
+                            Console.WriteLine("Invalid payment method. Please try again.");
+                            continue;
+                        }
+
+                        payment.Pay(); 
+                        isvalidpayment = true;
+                    }   
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error: {ex.Message}");
+                    }
+                }
 
 
             }
-
-
         }
     }
 }
