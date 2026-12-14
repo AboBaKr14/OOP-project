@@ -117,9 +117,8 @@
         }
         public void PrintBill(Customer customer)
         {
-            double finalPrice1 = 0;
-            double finalPrice2 = 0;
-            double finalPrice3 = 0;
+            double totalPrice = 0;
+            
             Console.WriteLine("Order completed.\n\n");
             Console.WriteLine("      Abo Daqa Restaurant _ Bill      ");
             Console.WriteLine("   ================================   ");
@@ -127,39 +126,21 @@
             Console.WriteLine($"Customer contact: {customer.Contact} ");
             Console.WriteLine("   ================================   ");
             Console.WriteLine("Your order: ");
-            
-             
-            foreach (MenuItem item in ordereditems.OfType<Maincourse>())
+
+
+            for (int i = 0; i < ordereditems.Count; i++)
             {
-                int index = ordereditems.IndexOf(item);
-                int quantity = quantities[index];
-                double itemTotal = item.Price * quantity;
-                finalPrice1 = item.CalculatePrice(itemTotal);
+                MenuItem item = ordereditems[i];
+                int quantity = quantities[i];
+                double itemTotal = 0;
+                itemTotal = item.Price * quantity;
+                totalPrice += item.CalculatePrice(itemTotal);
                 Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
-                Console.WriteLine($"After 10% Discount: {finalPrice1:F2}");
-            }
-            foreach (MenuItem item in ordereditems.OfType<Dessert>())
-            {
-                int index = ordereditems.IndexOf(item);
-                int quantity = quantities[index];
-                double itemTotal = item.Price * quantity;
-                finalPrice2 = item.CalculatePrice(itemTotal);
-                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
-                Console.WriteLine($"After 20% Discount: {finalPrice2:F2}");
-            }
-            foreach (MenuItem item in ordereditems.OfType<Drink>())
-            {
-                int index = ordereditems.IndexOf(item);
-                int quantity = quantities[index];
-                double itemTotal = item.Price * quantity;
-                finalPrice3 = item.CalculatePrice(itemTotal);
-                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
-                Console.WriteLine($"After 5% Discount: {finalPrice3:F2}");
-            }
-                
+                Console.WriteLine($"After Discount: {item.CalculatePrice(itemTotal):F2}");
+            }   
             
             Console.WriteLine("   ================================   ");
-            Console.WriteLine($"Total Price: {finalPrice1 + finalPrice2 + finalPrice3:F2}");
+            Console.WriteLine($"Total Price: {totalPrice:F2}");
             Console.WriteLine("   ================================   ");
             Console.WriteLine("Thanks for your visit");
 
@@ -169,9 +150,11 @@
     
     abstract class Payment
     {
+       
     }
     class CashPayment : Payment
     {
+
     }
     class CardPayment : Payment
     {
