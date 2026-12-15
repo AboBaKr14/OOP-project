@@ -40,7 +40,7 @@ namespace Abo_Daqa_restaurant
         }
 
         // كل كلاس ابن لازم يكتب الدالة دي بالخصم بتاعه.
-        // itemTotal = سعر الوحدة × الكمية. الدالة بترجع الإجمالي بعد الخصم.
+        
         public abstract double CalculatePrice(double itemTotal);
     }
 }

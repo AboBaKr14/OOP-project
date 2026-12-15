@@ -11,8 +11,7 @@ namespace Abo_Daqa_restaurant
     {
         private double cashGiven; // المبلغ اللي العميل دفعه
 
-        // تحقق: المبلغ لازم يغطي الإجمالي، وإلا بيرمي exception.
-        // (Program.cs بيمسكه ويسأل العميل تاني.)
+        // تحقق: لو المبلغ اللي العميل دفعه أقل من إجمالي الفاتورة، يطلع خطأ.
         public double CashGiven
         {
             get { return cashGiven; }
@@ -22,14 +21,14 @@ namespace Abo_Daqa_restaurant
                 {
                     throw new ArgumentException("Cash given must be greater than or equal to the total amount.");
                 }
-                cashGiven = value; // FIX: القيمة ماكانتش بتتخزن قبل كده
+                cashGiven = value; 
             }
         }
 
         public CashPayment(Order order, double cashGiven) : base(order)
         {
-            // FIX: بنستخدم الـ property (مش الـ field) عشان التحقق يشتغل.
-            this.CashGiven = cashGiven;
+            
+            CashGiven = cashGiven;
         }
 
         public override void Pay()

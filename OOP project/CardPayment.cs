@@ -12,7 +12,7 @@ namespace Abo_Daqa_restaurant
     {
         private string cardNumber; // رقم الكارت
 
-        // تحقق: لو الرقم مش 16 خانة بيرمي exception.
+        // تحقق :لو الرقم مش 16 خانة، يطلع خطأ.
         public string CardNumber
         {
             get { return cardNumber; }
@@ -28,7 +28,7 @@ namespace Abo_Daqa_restaurant
 
         public CardPayment(Order order, string cardNumber) : base(order)
         {
-            this.CardNumber = cardNumber; // بيعدي على التحقق اللي فوق
+            CardNumber = cardNumber; // بيعدي على التحقق اللي فوق
         }
 
         public override void Pay()

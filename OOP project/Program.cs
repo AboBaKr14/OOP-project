@@ -84,12 +84,18 @@
             {
                 Console.WriteLine("Enter the item ID to order (or type '0' to finish):");
                 int input = int.Parse(Console.ReadLine());
-
+                MenuItem selectedItem = allItems.FirstOrDefault(item => item.Id == input);
                 // العميل كتب 0 قبل ما يضيف أي حاجة: نجبره يضيف صنف على الأقل.
                 while (input == 0)
                 {
                     Console.WriteLine("Your order must include at least one item.");
                     input = int.Parse(Console.ReadLine());
+                }
+                while(input != 0 && selectedItem == null)
+                {
+                    Console.WriteLine("Invalid item ID. Please try again.");
+                    input = int.Parse(Console.ReadLine());
+                    selectedItem = allItems.FirstOrDefault(item => item.Id == input);
                 }
 
                 // نفضل ناخد أصناف لحد ما العميل يكتب 0.
@@ -106,15 +112,9 @@
                     }
 
                     // دور على الصنف بالـ ID (بيرجع null لو الرقم مش موجود).
-                    MenuItem selectedItem = allItems.FirstOrDefault(item => item.Id == input);
-                    if (selectedItem != null)
-                    {
-                        Myorder.AddItem(selectedItem, quantity);
-                    }
-                    else
-                    {
-                        Console.WriteLine("Invalid item ID. Please try again.");
-                    }
+
+                    Myorder.AddItem(selectedItem, quantity);
+
 
                     Console.WriteLine("Enter the item ID to order (or type '0' to finish):");
                     input = int.Parse(Console.ReadLine());

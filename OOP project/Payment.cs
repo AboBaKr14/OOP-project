@@ -11,7 +11,7 @@ namespace Abo_Daqa_restaurant
     abstract class Payment
     {
         private double amount;   // المبلغ المطلوب، بيتثبت لحظة إنشاء عملية الدفع
-        protected Order order;   // protected: الكلاسات الأولاد تقدر تستخدمه (عشان تنادي MarkAsPaid)
+        protected Order order;   // protected:عشان الكلاسات الأولاد يقدروا يوصلوا للأوردر.
 
         // للقراءة فقط.
         public double Amount
@@ -25,7 +25,7 @@ namespace Abo_Daqa_restaurant
             this.amount = order.GetTotalPrice();
         }
 
-        // كل نوع دفع بيكتب منطق الدفع بتاعه.
+        // بتتكتب في الكلاسات الأولاد.
         public abstract void Pay();
     }
 }

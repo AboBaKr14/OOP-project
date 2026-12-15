@@ -69,16 +69,13 @@ namespace Abo_Daqa_restaurant
                 MenuItem item = ordereditems[i];
                 int quantity = quantities[i];
 
-                double itemTotal = item.Price * quantity;           // قبل الخصم
-                double discounted = item.CalculatePrice(itemTotal); // بعد الخصم
-                totalPrice += discounted;
 
-                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {itemTotal:F2}");
-                Console.WriteLine($"After Discount: {discounted:F2}");
+                Console.WriteLine($"{item.Name} - {quantity} x {item.Price:F2} = {item.Price * quantity:F2}");
+                Console.WriteLine($"After Discount: {item.CalculatePrice(item.Price * quantity):F2}");
             }
 
             Console.WriteLine("   ================================   ");
-            Console.WriteLine($"Total Price: {totalPrice:F2}");
+            Console.WriteLine($"Total Price: {GetTotalPrice():F2}");
             Console.WriteLine("   ================================   ");
             Console.WriteLine("Thanks for your visit");
         }
